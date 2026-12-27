@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Cyber Threat Detection — Guided Guardian SOC</title>
+  <link rel="stylesheet" href="/dashboard-assets/styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand-cluster">
+      <div class="brand-mark">AI</div>
+      <div>
+        <div class="brand-title">Cyber Threat Guardian</div>
+        <div class="brand-sub" id="platform-subtitle">Detecting network threats with Hybrid ML &amp; Explainable AI</div>
+      </div>
+    </div>
+
+    <div class="topbar-status">
+      <span id="ws-status-pill" class="status-pill pill-connecting">
+        <span class="status-dot"></span>
+        <span id="ws-status-text">Connecting...</span>
+      </span>
+
+      <span id="models-pill" class="status-pill pill-info" title="Loaded AI detection models">
+        Loading models...
+      </span>
+
+      <button id="dry-run-toggle-btn" class="status-pill pill-dryrun" type="button" title="Toggle between Safe Dry-Run Simulation and live host firewall enforcement">
+        <span class="status-dot"></span>
+        <span id="dry-run-label">Safe Dry-Run ON</span>
+      </button>
+
+      <button id="retrain-btn" class="btn btn-sm" type="button" title="Re-calibrate baseline & retrain ML models">
+        Retrain AI Models
+      </button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- DYNAMIC NETWORK HEALTH BANNER -->
+    <section id="health-banner" class="health-banner calm" aria-live="polite">
+      <div class="health-left">
+        <div id="health-icon" class="health-icon">🛡️</div>
+        <div>
+          <h1 id="health-title" class="health-title">All Clear — Your Network Traffic Looks Normal</h1>
+          <p id="health-desc" class="health-desc">
+            The AI guardian is actively watching network flows. No unreviewed threats right now.
+          </p>
+        </div>
+      </div>
+      <div id="health-actions" class="health-actions"></div>
+    </section>
+
+    <!-- 4 PLAIN-ENGLISH KPI CARDS -->
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span>Suspicious Events</span>
+          <span class="tip-trigger" data-tip="Unusual network activity caught by our AI. Repeated bursts from the same sender within 60 seconds are grouped into one card.">?</span>
+        </div>
+        <div id="kpi-unacked" class="kpi-value kpi-emerald">0</div>
+        <div id="kpi-total-alerts" class="kpi-hint">0 total recorded</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span>Safely Blocked Senders</span>
+          <span class="tip-trigger" data-tip="IP addresses isolated by policy rules. In Safe Dry-Run mode, blocks are simulated safely so you never lock yourself out.">?</span>
+        </div>
+        <div id="kpi-blocked" class="kpi-value kpi-blue">0</div>
+        <div id="kpi-blocked-mode" class="kpi-hint">Dry-Run simulation active</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span>Traffic Speed</span>
+          <span class="tip-trigger" data-tip="How many network messages (packets) arrive each second. Normal browsing usually stays under 40 packets/sec.">?</span>
+        </div>
+        <div class="kpi-value"><span id="kpi-pps">0</span> <span class="kpi-unit">pkt/s</span></div>
+        <div id="kpi-active-flows" class="kpi-hint">0 active conversations</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span>Data Bandwidth</span>
+          <span class="tip-trigger" data-tip="How much network data is flowing per second in kilobytes (KB/s), plus total packets inspected.">?</span>
+        </div>
+        <div class="kpi-value"><span id="kpi-kbps">0</span> <span class="kpi-unit">KB/s</span></div>
+        <div id="kpi-total-packets" class="kpi-hint">0 packets watched</div>
+      </article>
+    </section>
+
+    <!-- CONTROLLED ATTACK LAB + REPLAY BAR -->
+    <section class="card sim-section">
+      <div class="sim-header">
+        <div>
+          <h2 class="section-title">Test Attack Lab &amp; Traffic Replay</h2>
+          <p class="section-sub">
+            Click any scenario below to inject controlled test packets into the real AI pipeline, or replay a saved capture file without root privileges.
+          </p>
+        </div>
+        <div class="capture-controls">
+          <button id="replay-sample-btn" class="btn btn-sm" type="button">
+            ▶ Replay Sample Capture
+          </button>
+          <button id="live-capture-btn" class="btn btn-sm" type="button" title="Requires root/CAP_NET_RAW on Linux or Admin+Npcap on Windows">
+            📡 Start Live Capture
+          </button>
+          <button id="stop-capture-btn" class="btn btn-sm" type="button" style="display:none;">
+            ⏹ Stop Capture
+          </button>
+        </div>
+      </div>
+
+      <div class="sim-lab-grid">
+        <button class="sim-tile" type="button" data-sim="port_scan">
+          <div class="sim-tile-title">
+            <span>🔍 Port Scan</span>
+            <span class="sev-badge sev-high">High</span>
+          </div>
+          <div class="sim-tile-sub">Knocking on 35 service doors rapidly to look for openings.</div>
+        </button>
+
+        <button class="sim-tile" type="button" data-sim="syn_flood">
+          <div class="sim-tile-title">
+            <span>🌊 SYN Flood</span>
+            <span class="sev-badge sev-critical">Critical</span>
+          </div>
+          <div class="sim-tile-sub">Jamming server slots with 140+ half-finished handshakes.</div>
+        </button>
+
+        <button class="sim-tile" type="button" data-sim="ddos">
+          <div class="sim-tile-title">
+            <span>⚡ DDoS Overload</span>
+            <span class="sev-badge sev-critical">Critical</span>
+          </div>
+          <div class="sim-tile-sub">Massive high-speed data wave trying to saturate bandwidth.</div>
+        </button>
+
+        <button class="sim-tile" type="button" data-sim="ssh_brute_force">
+          <div class="sim-tile-title">
+            <span>🔑 SSH Brute-Force</span>
+            <span class="sev-badge sev-high">High</span>
+          </div>
+          <div class="sim-tile-sub">Automated password guessing attempts on remote-login port 22.</div>
+        </button>
+
+        <button class="sim-tile sim-tile-calm" type="button" data-sim="benign">
+          <div class="sim-tile-title">
+            <span>🌿 Normal Web Burst</span>
+            <span class="sev-badge sev-low">Safe</span>
+          </div>
+          <div class="sim-tile-sub">Simulate normal HTTPS browsing to verify zero false alarms.</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- MAIN CONTENT GRID: STORY CARDS + TELEMETRY / BLOCKED SENDERS -->
+    <div class="story-layout">
+      <!-- LEFT: LIVE STORY CARDS FEED -->
+      <section class="card">
+        <div class="feed-header">
+          <div>
+            <h2 class="section-title">Live Plain-English Threat Stories</h2>
+            <p class="section-sub">Every alert is translated into clear language. Click <strong>Why did AI flag this?</strong> for interactive SHAP &amp; LIME proof.</p>
+          </div>
+          <div class="filter-bar">
+            <input id="alert-search" class="input-ctrl" type="search" placeholder="Filter by IP..." aria-label="Filter alerts by IP" />
+            <select id="alert-severity-filter" class="input-ctrl" aria-label="Filter by risk level">
+              <option value="all">All Risk Levels</option>
+              <option value="critical">Critical Only</option>
+              <option value="high">High Only</option>
+              <option value="medium">Medium Only</option>
+            </select>
+            <label class="checkbox-pill">
+              <input id="unacked-only-toggle" type="checkbox" />
+              <span>Unreviewed only</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="alerts-feed" class="alerts-feed">
+          <div class="empty-state">Waiting for traffic analysis... Run an attack simulation or replay capture above to see AI stories appear live.</div>
+        </div>
+      </section>
+
+      <!-- RIGHT: LIVE TRAFFIC CHART + BLOCKED DEVICES + SYSTEM INFO -->
+      <aside class="sidebar-stack">
+        <section class="card">
+          <div class="chart-header">
+            <div>
+              <h2 class="section-title">Live Traffic Pulse</h2>
+              <p id="chart-sub" class="section-sub">Shaded green zone shows calm normal traffic speed.</p>
+            </div>
+            <div class="segmented-mini">
+              <button id="metric-pps-btn" class="mini-btn active" type="button">Packets/s</button>
+              <button id="metric-kbps-btn" class="mini-btn" type="button">KB/s</button>
+            </div>
+          </div>
+          <canvas id="telemetry-chart" class="chart-canvas"></canvas>
+          <div class="chart-foot">
+            <span id="avg-latency-text">AI Inference: 0.0 ms</span>
+            <span id="dropped-pkts-text">Dropped: 0</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="section-title">Safe Blocked Senders</h2>
+          <p class="section-sub">Devices isolated by auto-policy or manual click. Protected host/loopback IPs cannot be blocked.</p>
+
+          <form id="manual-block-form" class="manual-block-form">
+            <input id="manual-block-ip" class="input-ctrl mono" type="text" placeholder="IP e.g. 198.51.100.44" required />
+            <button class="btn btn-danger btn-sm" type="submit">Block IP</button>
+          </form>
+
+          <div id="blocked-list" class="blocked-list">
+            <div class="empty-state">No senders are currently blocked.</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="section-title">Active AI &amp; System Health</h2>
+          <div id="models-breakdown" class="models-breakdown">Loading diagnostics...</div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 4-TAB INTERACTIVE SHAP / LIME EXPLAINABILITY MODAL -->
+  <div id="xai-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="xai-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div class="modal-badges">
+            <span id="xai-modal-sev" class="sev-badge sev-high">HIGH</span>
+            <span id="xai-modal-method" class="mono modal-method">SHAP + LIME Hybrid Explanation</span>
+          </div>
+          <h2 id="xai-modal-title" class="modal-title">Why AI Flagged This Traffic</h2>
+        </div>
+        <button id="xai-close-btn" class="btn btn-sm" type="button">Close ✕</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab active" type="button" data-tab="what">1. What Happened</button>
+        <button class="modal-tab" type="button" data-tab="why">2. Why AI Flagged It (SHAP &amp; LIME)</button>
+        <button class="modal-tab" type="button" data-tab="compare">3. Normal vs. Alert Bars</button>
+        <button class="modal-tab" type="button" data-tab="action">4. What To Do Next</button>
+      </div>
+
+      <div id="xai-tab-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/dashboard-assets/app.js"></script>
+</body>
+</html>

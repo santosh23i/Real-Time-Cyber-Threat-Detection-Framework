@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTDF UI Design Preview — Compare 4 Non-Expert Friendly Dashboards</title>
+  <style>
+    :root {
+      --bg-base: #090e1a;
+      --bg-surface: #111827;
+      --bg-elevated: #172033;
+      --bg-hover: #1e2940;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.30);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #818cf8;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --orange: #fb923c;
+      --orange-soft: rgba(251, 146, 60, 0.15);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.15);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #111b33 0%, var(--bg-base) 55%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* Top Preview Switcher Bar */
+    .preview-switcher {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(9, 14, 26, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-strong);
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .option-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .option-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .option-tab:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .option-tab.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.28);
+    }
+
+    .rec-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .preview-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dry-run-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.25);
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    .page-shell {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 22px 44px;
+    }
+
+    .option-intro-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px dashed var(--border-strong);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .option-intro-strip strong {
+      color: var(--text-primary);
+    }
+
+    /* Severity Badges */
+    .sev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .sev-critical {
+      background: var(--rose-soft);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+    }
+
+    .sev-high {
+      background: var(--orange-soft);
+      color: #fdba74;
+      border: 1px solid rgba(251, 146, 60, 0.45);
+    }
+
+    .sev-medium {
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .sev-low {
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    /* Tooltip Helper */
+    .tip-trigger {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: help;
+    }
+
+    .tip-trigger:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 230px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #020617;
+      color: #e2e8f0;
+      border: 1px solid var(--border-strong);
+      font-size: 11.5px;
+      font-weight: 400;
+      line-height: 1.4;
+      z-index: 40;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+
+    /* ================= OPTION 1: PLAIN-ENGLISH GUIDED GUARDIAN ================= */
+    .health-banner {
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      border: 1px solid;
+      transition: all 0.25s ease;
+    }
+
+    .health-banner.calm {
+      background: linear-gradient(120deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.92));
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .health-banner.warn {
+      background: linear-gradient(120deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.94));
+      border-color: rgba(245, 158, 11, 0.48);
+    }
+
+    .health-banner.danger {
+      background: linear-gradient(120deg, rgba(244, 63, 94, 0.20), rgba(15, 23, 42, 0.95));
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    .health-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      max-width: 780px;
+    }
+
+    .health-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .health-banner.calm .health-icon { background: rgba(16, 185, 129, 0.22); }
+    .health-banner.warn .health-icon { background: rgba(245, 158, 11, 0.22); }
+    .health-banner.danger .health-icon { background: rgba(244, 63, 94, 0.24); }
+
+    .health-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .health-desc {
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .sim-lab-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .sim-tile {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: all 0.16s ease;
+    }
+
+    .sim-tile:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-1px);
+      background: var(--bg-hover);
+    }
+
+    .sim-tile-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sim-tile-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .story-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+    }
+
+    .story-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .story-card.sev-border-critical { border-left-color: var(--rose); }
+    .story-card.sev-border-high { border-left-color: var(--orange); }
+    .story-card.sev-border-medium { border-left-color: var(--amber); }
+
+    .story-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .story-headline {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .story-body {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .story-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ================= OPTION 2: DUAL-MODE SIMPLE <-> EXPERT ================= */
+    .mode-switch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      margin-bottom: 18px;
+    }
+
+    .segmented-toggle {
+      display: inline-flex;
+      background: #090d16;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-blue);
+      color: #061224;
+    }
+
+    .dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 18px;
+    }
+
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 0 4px;
+    }
+
+    .model-vote-row {
+      display: grid;
+      grid-template-columns: 145px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* ================= OPTION 3: VISUAL FLOW & STORYBOARD ================= */
+    .pipeline-strip {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stage-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      position: relative;
+    }
+
+    .stage-num {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-blue);
+      margin-bottom: 4px;
+    }
+
+    .stage-arrow {
+      font-size: 20px;
+      color: var(--accent-blue);
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .storyboard-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 18px;
+    }
+
+    .comp-row {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .comp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .dual-bar-line {
+      display: grid;
+      grid-template-columns: 76px 1fr 78px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      margin-bottom: 5px;
+    }
+
+    /* ================= OPTION 4: EXECUTIVE SOC COMMAND GRID ================= */
+    .exec-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .exec-charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.85fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input-ctrl {
+      background: #090e1a;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+    }
+
+    .blocked-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+
+    canvas.chart-canvas {
+      width: 100%;
+      height: 155px;
+      display: block;
+    }
+
+    /* ================= INTERACTIVE XAI MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .modal-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .modal-tab {
+      border: 1px solid transparent;
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .xai-callout {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13.5px;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .flow-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+      background: #090e1a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-list li {
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      display: grid;
+      place-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1080px) {
+      .kpi-grid-4, .sim-lab-grid, .exec-charts-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .story-layout, .dual-grid, .storyboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .pipeline-strip {
+        grid-template-columns: 1fr;
+      }
+      .stage-arrow {
+        transform: rotate(90deg);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid-4, .sim-lab-grid, .exec-charts-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP DESIGN OPTION SWITCHER -->
+  <header class="preview-switcher">
+    <div class="brand-cluster">
+      <div class="brand-mark">AI</div>
+      <div>
+        <div class="brand-title">Cyber Threat Detection — UI Design Preview</div>
+        <div class="brand-sub">Compare all 4 plain-English layouts before wiring live backend</div>
+      </div>
+    </div>
+
+    <nav class="option-tabs" aria-label="Dashboard UI options">
+      <button class="option-tab active" data-option="1" onclick="switchOption(1)">
+        Option 1: Guided Guardian <span class="rec-pill">Recommended</span>
+      </button>
+      <button class="option-tab" data-option="2" onclick="switchOption(2)">
+        Option 2: Simple ↔ Expert
+      </button>
+      <button class="option-tab" data-option="3" onclick="switchOption(3)">
+        Option 3: Visual Storyboard
+      </button>
+      <button class="option-tab" data-option="4" onclick="switchOption(4)">
+        Option 4: Executive SOC Grid
+      </button>
+    </nav>
+
+    <div class="preview-controls">
+      <span class="dry-run-badge"><span class="pulse-dot"></span> Safe Dry-Run Simulation</span>
+      <button class="btn btn-sm" onclick="restoreAllClear()">Reset to "All Clear"</button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div id="option-intro" class="option-intro-strip"></div>
+    <div id="workspace-root"></div>
+  </main>
+
+  <!-- INTERACTIVE XAI EXPLANATION MODAL -->
+  <div id="xai-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="xai-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <span id="xai-modal-sev" class="sev-badge sev-high">HIGH</span>
+            <span class="mono" style="font-size:11.5px;color:var(--text-secondary);" id="xai-modal-method">SHAP + LIME Hybrid Explanation</span>
+          </div>
+          <h2 id="xai-modal-title" style="font-size:19px;font-weight:800;">Why AI Flagged This Traffic</h2>
+        </div>
+        <button class="btn btn-sm" onclick="closeXaiModal()">Close ✕</button>
+      </div>
+
+      <div class="modal-tabs" id="xai-tabs">
+        <button class="modal-tab active" data-tab="what" onclick="switchXaiTab('what')">1. What Happened</button>
+        <button class="modal-tab" data-tab="why" onclick="switchXaiTab('why')">2. Why AI Flagged It (SHAP &amp; LIME)</button>
+        <button class="modal-tab" data-tab="compare" onclick="switchXaiTab('compare')">3. Normal vs. Alert Bars</button>
+        <button class="modal-tab" data-tab="action" onclick="switchXaiTab('action')">4. What To Do Next</button>
+      </div>
+
+      <div id="xai-tab-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // Realistic Mock Dataset & Plain-English Scenarios (matches backend schemas)
+    // =========================================================================
+    const SCENARIO_TEMPLATES = {
+      port_scan: {
+        category: "port_scan",
+        label: "Port Scan",
+        friendlyName: "Door Checking (Port Scan)",
+        severity: "high",
+        confidence: 0.87,
+        srcIp: "198.51.100.44",
+        dstIp: "10.0.0.5",
+        dstPort: 22,
+        protocol: "TCP",
+        headline: (src) => `${src} knocked on 35 doors rapidly — Port Scan (87% sure)`,
+        narrative: "An external device at 198.51.100.44 quickly tested 35 different network ports (doors) on server 10.0.0.5 in under 2 seconds. Normal users open 1 or 2 ports at a time; checking dozens in sequence usually means someone is mapping what services are exposed.",
+        whyFlagged: "AI flagged this because the sender probed 35 distinct ports with 100% unanswered connection starts (SYN packets) and zero normal follow-up acknowledgments.",
+        normalVsAlert: "Normal browsing checks ~1–2 ports with balanced replies; this burst checked 35 different ports (23x above normal).",
+        remediationSteps: [
+          "Block or temporarily quarantine 198.51.100.44 in Dry-Run/Firewall if you don't recognize it as an authorized IT scanner.",
+          "Check that unused network ports on 10.0.0.5 are closed.",
+          "Safe Simulation Mode is active: clicking Block logs the exact defense action without touching your computer's live network."
+        ],
+        votes: { isolation_forest: 0.84, xgboost: 0.94, random_forest: 0.91, hist_gradient_boosting: 0.93, rules: 0.86 },
+        latencyMs: 1.4,
+        commandPreview: "nft add rule inet ctdf input ip saddr 198.51.100.44 drop",
+        topFeatures: [
+          { name: "Different Ports Checked", rawKey: "unique_dst_ports", meaning: "How many service doors were probed", normalNum: 1.5, normalText: "~1.5 ports", alertNum: 35, alertText: "35 ports", ratio: 23.3, shap: 0.44, lime: 0.36 },
+          { name: "Unanswered Starts (SYN/ACK)", rawKey: "syn_ack_ratio", meaning: "Connection requests without replies", normalNum: 0.3, normalText: "~0.3x", alertNum: 35.0, alertText: "35.0x", ratio: 116.7, shap: 0.31, lime: 0.25 },
+          { name: "Port Spread Randomness", rawKey: "port_entropy", meaning: "How widely port probes were scattered", normalNum: 0.2, normalText: "0.20 bits", alertNum: 5.13, alertText: "5.13 bits", ratio: 25.6, shap: 0.19, lime: 0.16 },
+          { name: "SYN Packet Share", rawKey: "syn_ratio", meaning: "Share of packets trying to open connections", normalNum: 11, normalText: "11%", alertNum: 100, alertText: "100%", ratio: 9.1, shap: 0.14, lime: 0.11 }
+        ],
+        spikePps: 88,
+        spikeKbps: 18
+      },
+      syn_flood: {
+        category: "syn_flood",
+        label: "SYN Flood",
+        friendlyName: "Handshake Jamming (SYN Flood)",
+        severity: "critical",
+        confidence: 0.95,
+        srcIp: "203.0.113.77",
+        dstIp: "10.0.0.5",
+        dstPort: 80,
+        protocol: "TCP",
+        headline: (src) => `${src} flooded web port 80 with 140 half-open requests — SYN Flood (95% sure)`,
+        narrative: "Device 203.0.113.77 sent 140 connection-opening requests to web port 80 in a fraction of a second and never finished any of them. This classic SYN Flood leaves the server holding half-open slots until legitimate visitors slow down.",
+        whyFlagged: "Triggered by an extreme SYN-to-ACK imbalance (140 connection starts vs 0 completions) arriving at 330+ packets per second with tiny 58-byte probe packets.",
+        normalVsAlert: "Normal web sessions complete handshakes within milliseconds (~0.3x SYN/ACK); this attack hit 140x unanswered SYN requests.",
+        remediationSteps: [
+          "Click Safe Block on 203.0.113.77 to stop the half-open connection queue from filling up.",
+          "Verify TCP SYN cookies are enabled on web server 10.0.0.5.",
+          "Watch the Traffic Speed chart for drops back below 40 packets/sec."
+        ],
+        votes: { isolation_forest: 0.92, xgboost: 0.98, random_forest: 0.96, hist_gradient_boosting: 0.97, rules: 0.94 },
+        latencyMs: 1.1,
+        commandPreview: "nft add rule inet ctdf input ip saddr 203.0.113.77 drop",
+        topFeatures: [
+          { name: "Half-Open Ratio (SYN/ACK)", rawKey: "syn_ack_ratio", meaning: "Unanswered connection starts vs completions", normalNum: 0.3, normalText: "~0.3x", alertNum: 140, alertText: "140.0x", ratio: 466.0, shap: 0.52, lime: 0.41 },
+          { name: "Traffic Speed (Packets/sec)", rawKey: "packet_rate", meaning: "How fast connection requests arrive", normalNum: 12, normalText: "~12 pkt/s", alertNum: 335, alertText: "335 pkt/s", ratio: 27.9, shap: 0.27, lime: 0.22 },
+          { name: "SYN Packet Share", rawKey: "syn_ratio", meaning: "Percentage of packets just opening connections", normalNum: 11, normalText: "11%", alertNum: 100, alertText: "100%", ratio: 9.1, shap: 0.18, lime: 0.14 },
+          { name: "Average Packet Size", rawKey: "avg_packet_size", meaning: "Empty handshake headers instead of real data", normalNum: 420, normalText: "~420 B", alertNum: 58, alertText: "58 B", ratio: 0.14, shap: 0.09, lime: 0.08 }
+        ],
+        spikePps: 335,
+        spikeKbps: 42
+      },
+      ddos: {
+        category: "ddos",
+        label: "DDoS Flood",
+        friendlyName: "Traffic Overload (DDoS)",
+        severity: "critical",
+        confidence: 0.98,
+        srcIp: "192.0.2.150",
+        dstIp: "10.0.0.5",
+        dstPort: 443,
+        protocol: "UDP",
+        headline: (src) => `${src} blasted 1,050+ packets/sec at port 443 — DDoS Overload (98% sure)`,
+        narrative: "A huge burst of heavy UDP traffic from 192.0.2.150 saturated bandwidth toward port 443 at over 1.2 MB/sec. This flood tries to crowd out normal users by exhausting network pipe capacity.",
+        whyFlagged: "Both packet speed (1,050 pkt/s) and bandwidth rate (1,240 KB/s) jumped far beyond calibrated normal limits, with sub-millisecond gaps between packets.",
+        normalVsAlert: "Normal baseline averages ~12 pkt/s (5 KB/s); this overload surged to 1,050 pkt/s (87x faster than normal).",
+        remediationSteps: [
+          "Isolate 192.0.2.150 immediately (Safe Simulation or active firewall rate-limit).",
+          "Check if unexpected UDP traffic is hitting HTTPS port 443 and drop non-QUIC UDP floods.",
+          "Monitor server CPU and link saturation until traffic stabilizes."
+        ],
+        votes: { isolation_forest: 0.96, xgboost: 0.99, random_forest: 0.98, hist_gradient_boosting: 0.99, rules: 0.97 },
+        latencyMs: 0.9,
+        commandPreview: "nft add rule inet ctdf input ip saddr 192.0.2.150 drop",
+        topFeatures: [
+          { name: "Traffic Speed (Packets/sec)", rawKey: "packet_rate", meaning: "Messages hitting the target every second", normalNum: 12, normalText: "~12 pkt/s", alertNum: 1050, alertText: "1,050 pkt/s", ratio: 87.5, shap: 0.49, lime: 0.39 },
+          { name: "Bandwidth Rate (KB/sec)", rawKey: "byte_rate", meaning: "Data volume flooding the connection", normalNum: 5, normalText: "~5 KB/s", alertNum: 1240, alertText: "1,240 KB/s", ratio: 248.0, shap: 0.36, lime: 0.31 },
+          { name: "Time Between Packets", rawKey: "iat_mean", meaning: "Tiny pause (<1ms) means automated flood", normalNum: 85, normalText: "~85 ms", alertNum: 0.95, alertText: "0.95 ms", ratio: 0.01, shap: 0.16, lime: 0.12 },
+          { name: "Average Packet Size", rawKey: "avg_packet_size", meaning: "Large padded packets used to fill bandwidth", normalNum: 420, normalText: "~420 B", alertNum: 1180, alertText: "1,180 B", ratio: 2.8, shap: 0.11, lime: 0.09 }
+        ],
+        spikePps: 1050,
+        spikeKbps: 1240
+      },
+      ssh_brute_force: {
+        category: "ssh_brute_force",
+        label: "SSH Brute-Force",
+        friendlyName: "Password Guessing (SSH Brute-Force)",
+        severity: "high",
+        confidence: 0.91,
+        srcIp: "198.51.100.88",
+        dstIp: "10.0.0.5",
+        dstPort: 22,
+        protocol: "TCP",
+        headline: (src) => `${src} made 50 rapid login attempts on SSH port 22 — Brute-Force (91% sure)`,
+        narrative: "An automated script at 198.51.100.88 repeatedly connected to remote-administration port 22 (SSH) using small encrypted login packets and frequent resets. This pattern matches password-guessing bots trying stolen username/password lists.",
+        whyFlagged: "100% of this burst targeted remote login port 22 using 13 distinct rapid connection attempts with small ~100-byte authentication packets.",
+        normalVsAlert: "Normal systems rarely receive bursts of 50 small SSH login packets within 1.2 seconds (ssh_packet_ratio: 100% vs ~2% baseline).",
+        remediationSteps: [
+          "Block 198.51.100.88 and check login logs (/var/log/auth.log) to confirm no guess succeeded.",
+          "Disable SSH password login and require SSH cryptographic keys instead.",
+          "Restrict SSH port 22 so only trusted VPN or office IPs can reach it."
+        ],
+        votes: { isolation_forest: 0.85, xgboost: 0.95, random_forest: 0.92, hist_gradient_boosting: 0.94, rules: 0.88 },
+        latencyMs: 1.2,
+        commandPreview: "nft add rule inet ctdf input ip saddr 198.51.100.88 drop",
+        topFeatures: [
+          { name: "SSH Remote-Login Share", rawKey: "ssh_packet_ratio", meaning: "Fraction of traffic targeting remote login port 22", normalNum: 2, normalText: "~2%", alertNum: 100, alertText: "100%", ratio: 50.0, shap: 0.47, lime: 0.38 },
+          { name: "Total Packets Sent", rawKey: "packet_count", meaning: "Number of rapid back-and-forth login tries", normalNum: 14, normalText: "~14 pkts", alertNum: 50, alertText: "50 pkts", ratio: 3.6, shap: 0.24, lime: 0.19 },
+          { name: "Source Ports Used", rawKey: "unique_src_ports", meaning: "Repeated fresh connection attempts", normalNum: 1, normalText: "~1 port", alertNum: 13, alertText: "13 ports", ratio: 13.0, shap: 0.18, lime: 0.15 },
+          { name: "Rejected Connection Share", rawKey: "rst_ratio", meaning: "Failed login sessions closing abruptly", normalNum: 2, normalText: "~2%", alertNum: 24, alertText: "24%", ratio: 12.0, shap: 0.12, lime: 0.10 }
+        ],
+        spikePps: 65,
+        spikeKbps: 14
+      }
+    };
+
+    const OPTION_INTROS = {
+      1: {
+        title: "Option 1 — Plain-English Guided Guardian (Recommended)",
+        desc: "Calm security monitor with a dynamic Network Health Banner, readable Story Cards, beginner tooltips, and a 4-tab SHAP/LIME XAI modal."
+      },
+      2: {
+        title: "Option 2 — Dual-Mode Toggle (Simple View ↔ Expert SOC View)",
+        desc: "Opens in Simple View with everyday words & a speedometer gauge; click the top toggle anytime to reveal full ML votes, raw SHAP/LIME weights, and firewall commands."
+      },
+      3: {
+        title: "Option 3 — Visual Flow & Storyboard Workbench",
+        desc: "3-stage pipeline header (1. Live Traffic → 2. AI Checks → 3. Safe Action) with side-by-side Normal vs. Alert horizontal comparison bars."
+      },
+      4: {
+        title: "Option 4 — Executive SOC Command Grid",
+        desc: "Single-screen classic dark SOC layout (KPI tiles, dual live charts, filterable table, blocked-IP panel) with all labels translated to plain English."
+      }
+    };
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    let nextAlertSeq = 104;
+    const state = {
+      activeOption: 1,
+      option2ExpertMode: false,
+      selectedAlertId: "alert_101",
+      modalAlertId: null,
+      modalTab: "what",
+      filterSeverity: "all",
+      filterCategory: "all",
+      filterSearch: "",
+      totalPackets: 14280,
+      ppsHistory: [18, 22, 19, 25, 21, 24, 29, 20, 18, 23, 27, 22, 24, 20, 19, 25, 28, 21, 22, 24],
+      kbpsHistory: [14, 18, 15, 21, 17, 19, 25, 16, 15, 18, 22, 17, 19, 16, 15, 20, 23, 17, 18, 19],
+      pendingSpikePps: 0,
+      pendingSpikeKbps: 0,
+      alerts: [],
+      blockedIps: [
+        { ip: "203.0.113.77", reason: "SYN Flood simulation containment", time: "2 mins ago", dryRun: true, ttl: "14m left" }
+      ],
+      lastActionSummary: "Simulating protection safely on Linux/Windows (Dry-Run ON)"
+    };
+
+    function makeAlertInstance(typeKey, minutesAgo = 0, idOverride = null) {
+      const tpl = SCENARIO_TEMPLATES[typeKey];
+      const id = idOverride || `alert_${nextAlertSeq++}`;
+      const timeLabel = minutesAgo === 0 ? "Just now" : `${minutesAgo}m ago`;
+      return {
+        ...tpl,
+        id,
+        timeLabel,
+        dedupCount: minutesAgo === 0 ? 1 : (typeKey === "syn_flood" ? 3 : 1),
+        headlineText: tpl.headline(tpl.srcIp),
+        acknowledged: false
+      };
+    }
+
+    // Seed initial realistic sample alerts covering all 4 attack types
+    state.alerts = [
+      makeAlertInstance("syn_flood", 2, "alert_101"),
+      makeAlertInstance("port_scan", 5, "alert_102"),
+      makeAlertInstance("ssh_brute_force", 9, "alert_103"),
+      makeAlertInstance("ddos", 14, "alert_100")
+    ];
+
+    function getCurrentPps() { return state.ppsHistory[state.ppsHistory.length - 1] || 20; }
+    function getCurrentKbps() { return state.kbpsHistory[state.kbpsHistory.length - 1] || 16; }
+    function isIpBlocked(ip) { return state.blockedIps.some(b => b.ip === ip); }
+    function getActiveUnackedAlerts() { return state.alerts.filter(a => !a.acknowledged); }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("visible");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("visible"), 3200);
+    }
+
+    // =========================================================================
+    // Interactive Actions
+    // =========================================================================
+    function switchOption(opt) {
+      state.activeOption = opt;
+      document.querySelectorAll(".option-tab").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.option) === opt);
+      });
+      render();
+    }
+
+    function toggleOption2Mode(isExpert) {
+      state.option2ExpertMode = isExpert;
+      render();
+    }
+
+    function selectAlertForInspect(id) {
+      state.selectedAlertId = id;
+      render();
+    }
+
+    function simulateAttack(typeKey) {
+      const tpl = SCENARIO_TEMPLATES[typeKey];
+      const alert = makeAlertInstance(typeKey, 0);
+      state.alerts.unshift(alert);
+      state.selectedAlertId = alert.id;
+      state.pendingSpikePps = tpl.spikePps;
+      state.pendingSpikeKbps = tpl.spikeKbps;
+      state.totalPackets += Math.round(tpl.spikePps * 1.4);
+      state.lastActionSummary = `Simulated ${tpl.label} detected from ${tpl.srcIp} (${Math.round(tpl.confidence * 100)}% sure)`;
+      tickTelemetry(true);
+      showToast(`Simulated ${tpl.label} triggered from ${tpl.srcIp} — AI explained & flagged it!`);
+      render();
+    }
+
+    function restoreAllClear() {
+      state.alerts.forEach(a => { a.acknowledged = true; });
+      state.pendingSpikePps = 0;
+      state.pendingSpikeKbps = 0;
+      state.ppsHistory = state.ppsHistory.map(() => Math.round(16 + Math.random() * 10));
+      state.kbpsHistory = state.kbpsHistory.map(() => Math.round(12 + Math.random() * 9));
+      state.lastActionSummary = "Baseline traffic calm — all previous alerts acknowledged";
+      showToast("Restored calm baseline traffic — Network Health is All Clear.");
+      render();
+    }
+
+    function blockSenderIp(ip, reason) {
+      if (isIpBlocked(ip)) {
+        showToast(`${ip} is already isolated in Safe Dry-Run mode.`);
+        return;
+      }
+      state.blockedIps.unshift({
+        ip,
+        reason: reason || "Manual containment action",
+        time: "Just now",
+        dryRun: true,
+        ttl: "15m left"
+      });
+      state.lastActionSummary = `[Dry-Run] Safely simulated block on ${ip}`;
+      showToast(`Safe Block applied (Dry-Run) for ${ip} — host firewall untouched.`);
+      render();
+      if (state.modalAlertId) openXaiModal(state.modalAlertId, state.modalTab);
+    }
+
+    function unblockIp(ip) {
+      state.blockedIps = state.blockedIps.filter(b => b.ip !== ip);
+      state.lastActionSummary = `[Dry-Run] Removed simulated block for ${ip}`;
+      showToast(`Removed simulated block for ${ip}.`);
+      render();
+    }
+
+    function acknowledgeAlert(id) {
+      const target = state.alerts.find(a => a.id === id);
+      if (target) target.acknowledged = true;
+      showToast("Alert marked as reviewed.");
+      render();
+    }
+
+    // =========================================================================
+    // XAI Modal Logic
+    // =========================================================================
+    function openXaiModal(alertId, tab = "what") {
+      const alert = state.alerts.find(a => a.id === alertId) || state.alerts[0];
+      if (!alert) return;
+      state.modalAlertId = alert.id;
+      state.modalTab = tab;
+
+      const sevEl = document.getElementById("xai-modal-sev");
+      sevEl.className = `sev-badge sev-${alert.severity}`;
+      sevEl.textContent = `${alert.severity.toUpperCase()} RISK • ${Math.round(alert.confidence * 100)}% SURE`;
+      document.getElementById("xai-modal-title").textContent = `${alert.friendlyName} from ${alert.srcIp}`;
+      document.getElementById("xai-modal-method").textContent = `SHAP + LIME Hybrid • ${alert.latencyMs}ms inference`;
+
+      switchXaiTab(tab);
+      document.getElementById("xai-modal").classList.add("open");
+    }
+
+    function closeXaiModal() {
+      state.modalAlertId = null;
+      document.getElementById("xai-modal").classList.remove("open");
+    }
+
+    function switchXaiTab(tab) {
+      state.modalTab = tab;
+      document.querySelectorAll(".modal-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      const alert = state.alerts.find(a => a.id === state.modalAlertId);
+      if (!alert) return;
+      const body = document.getElementById("xai-tab-body");
+
+      if (tab === "what") {
+        body.innerHTML = `
+          <div class="xai-callout">
+            <strong style="display:block;margin-bottom:5px;color:#7dd3fc;">Plain-English Summary</strong>
+            ${alert.narrative}
+          </div>
+          <div class="flow-diagram">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);">SENDER (SUSPECT)</div>
+              <div class="mono" style="font-weight:700;color:#fda4af;font-size:14px;">${alert.srcIp}</div>
+            </div>
+            <div style="color:var(--accent-blue);font-weight:700;">──▶ ${alert.protocol} Port ${alert.dstPort} ──▶</div>
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);">YOUR PROTECTED HOST</div>
+              <div class="mono" style="font-weight:700;color:#6ee7b7;font-size:14px;">${alert.dstIp}</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);">SEEN IN WINDOW</div>
+              <div style="font-weight:700;">${alert.dedupCount}x</div>
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--text-secondary);">
+            <strong style="color:var(--text-primary);">How sure is the AI team?</strong>
+            XGBoost (${Math.round(alert.votes.xgboost * 100)}%), Random Forest (${Math.round(alert.votes.random_forest * 100)}%),
+            HistGradientBoosting (${Math.round(alert.votes.hist_gradient_boosting * 100)}%), and Anomaly Baseline (${Math.round(alert.votes.isolation_forest * 100)}%) all agreed this behavior is suspicious.
+          </div>
+        `;
+      } else if (tab === "why") {
+        const maxImp = Math.max(...alert.topFeatures.map(f => f.shap + f.lime), 0.1);
+        const rowsHtml = alert.topFeatures.map(f => {
+          const shapPct = Math.min(100, Math.round((f.shap / maxImp) * 100));
+          const limePct = Math.min(100, Math.round((f.lime / maxImp) * 100));
+          return `
+            <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:12px;margin-bottom:9px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;">
+                <strong style="font-size:13.5px;">${f.name}</strong>
+                <span class="mono" style="font-size:12px;color:#fcd34d;">Observed: ${f.alertText}</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">${f.meaning}</div>
+              <div class="dual-bar-line">
+                <span style="color:#7dd3fc;">SHAP Push</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${shapPct}%;background:linear-gradient(90deg,#38bdf8,#818cf8);"></div></div>
+                <span class="mono" style="text-align:right;color:#7dd3fc;">+${f.shap.toFixed(2)}</span>
+              </div>
+              <div class="dual-bar-line" style="margin-bottom:0;">
+                <span style="color:#c4b5fd;">LIME Weight</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${limePct}%;background:linear-gradient(90deg,#a78bfa,#f472b6);"></div></div>
+                <span class="mono" style="text-align:right;color:#c4b5fd;">+${f.lime.toFixed(2)}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        body.innerHTML = `
+          <div class="xai-callout">
+            <strong style="display:block;margin-bottom:4px;color:#7dd3fc;">Why Flagged (Plain English)</strong>
+            ${alert.whyFlagged}
+          </div>
+          ${rowsHtml}
+        `;
+      } else if (tab === "compare") {
+        const compHtml = alert.topFeatures.map(f => {
+          const maxVal = Math.max(f.normalNum, f.alertNum, 1);
+          const normW = Math.max(4, Math.round((f.normalNum / maxVal) * 100));
+          const alertW = Math.max(4, Math.round((f.alertNum / maxVal) * 100));
+          const factorBadge = f.ratio >= 1.5
+            ? `<span style="color:#fda4af;font-weight:700;">${f.ratio.toFixed(1)}x higher</span>`
+            : `<span style="color:#fcd34d;font-weight:700;">Sharp shift</span>`;
+          return `
+            <div class="comp-row">
+              <div class="comp-header">
+                <span>${f.name}</span>
+                ${factorBadge}
+              </div>
+              <div class="dual-bar-line">
+                <span style="color:#6ee7b7;">Normal</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${normW}%;background:#10b981;"></div></div>
+                <span class="mono" style="text-align:right;color:#6ee7b7;">${f.normalText}</span>
+              </div>
+              <div class="dual-bar-line" style="margin-bottom:0;">
+                <span style="color:#fda4af;">This Alert</span>
+                <div class="bar-track"><div class="bar-fill" style="width:${alertW}%;background:linear-gradient(90deg,#f59e0b,#f43f5e);"></div></div>
+                <span class="mono" style="text-align:right;color:#fda4af;">${f.alertText}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        body.innerHTML = `
+          <div class="xai-callout">
+            <strong style="display:block;margin-bottom:4px;color:#7dd3fc;">Normal Baseline vs. This Alert</strong>
+            ${alert.normalVsAlert}
+          </div>
+          ${compHtml}
+        `;
+      } else {
+        const blocked = isIpBlocked(alert.srcIp);
+        const stepsHtml = alert.remediationSteps.map((step, i) => `
+          <li><span class="step-num">${i + 1}</span><span>${step}</span></li>
+        `).join("");
+        body.innerHTML = `
+          <ul class="step-list" style="margin-bottom:16px;">${stepsHtml}</ul>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px;background:#090e1a;border:1px solid var(--border-subtle);border-radius:12px;">
+            <div>
+              <div style="font-size:12px;color:var(--text-secondary);">Cross-Platform Policy Preview (Safe Dry-Run)</div>
+              <div class="mono" style="font-size:12px;color:#7dd3fc;margin-top:3px;">${alert.commandPreview}</div>
+            </div>
+            ${
+              blocked
+                ? `<button class="btn btn-emerald" onclick="unblockIp('${alert.srcIp}')">Blocked Safely (Click to Unblock)</button>`
+                : `<button class="btn btn-danger" onclick="blockSenderIp('${alert.srcIp}', '${alert.label} containment')">Block ${alert.srcIp} (Dry-Run)</button>`
+            }
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // Canvas Chart Renderer
+    // =========================================================================
+    function drawLineChart(canvasId, series, strokeColor, fillColor, unitLabel) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(260, Math.floor(rect.width));
+      const h = 155;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      ctx.clearRect(0, 0, w, h);
+      const padL = 42, padR = 12, padT = 14, padB = 22;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const maxVal = Math.max(50, ...series) * 1.15;
+
+      // Grid lines
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#64748b";
+      ctx.font = "10.5px sans-serif";
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (plotH * i) / 3;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        const labelVal = Math.round(maxVal * (1 - i / 3));
+        ctx.fillText(`${labelVal}`, 4, y + 3.5);
+      }
+
+      // Baseline reference zone
+      const baseMaxY = padT + plotH * (1 - Math.min(40, maxVal) / maxVal);
+      ctx.fillStyle = "rgba(16, 185, 129, 0.06)";
+      ctx.fillRect(padL, baseMaxY, plotW, padT + plotH - baseMaxY);
+
+      if (series.length < 2) return;
+      const stepX = plotW / (series.length - 1);
+
+      ctx.beginPath();
+      series.forEach((val, idx) => {
+        const x = padL + idx * stepX;
+        const y = padT + plotH * (1 - val / maxVal);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      // Area fill
+      ctx.lineTo(padL + (series.length - 1) * stepX, padT + plotH);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+
+      // Latest value label
+      const lastVal = series[series.length - 1];
+      ctx.fillStyle = strokeColor;
+      ctx.font = "bold 11px sans-serif";
+      ctx.fillText(`${lastVal} ${unitLabel}`, w - 85, padT + 11);
+    }
+
+    // =========================================================================
+    // Render Option 1: Plain-English Guided Guardian
+    // =========================================================================
+    function renderOption1() {
+      const unacked = getActiveUnackedAlerts();
+      const topAlert = unacked[0];
+      let bannerClass = "calm", bannerIcon = "🛡️", bannerHeadline = "All Clear — Your Network Traffic Looks Normal";
+      let bannerDesc = "The AI guardian is watching traffic patterns in real time. No suspicious spikes are active right now.";
+      let bannerAction = "";
+
+      if (topAlert) {
+        const isCrit = topAlert.severity === "critical";
+        bannerClass = isCrit ? "danger" : "warn";
+        bannerIcon = isCrit ? "🚨" : "⚠️";
+        bannerHeadline = isCrit
+          ? `Urgent Attention Needed: ${topAlert.friendlyName} Detected`
+          : `Warning: Unusual ${topAlert.label} Activity Detected`;
+        bannerDesc = topAlert.narrative;
+        bannerAction = `<button class="btn btn-primary" onclick="openXaiModal('${topAlert.id}', 'what')">Why did AI flag this?</button>`;
+      }
+
+      const cardsHtml = state.alerts.slice(0, 6).map(a => {
+        const blocked = isIpBlocked(a.srcIp);
+        return `
+          <div class="story-card sev-border-${a.severity}" style="${a.acknowledged ? "opacity:0.62;" : ""}">
+            <div class="story-top">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="sev-badge sev-${a.severity}">${a.severity} Risk</span>
+                <span style="font-size:12px;color:var(--text-secondary);">${a.timeLabel}</span>
+                <span style="font-size:11.5px;color:var(--text-muted);">• Grouped ${a.dedupCount}x</span>
+              </div>
+              <span class="mono" style="font-size:11.5px;color:var(--text-secondary);">Target ${a.dstIp}:${a.dstPort}</span>
+            </div>
+            <div class="story-headline">${a.headlineText}</div>
+            <div class="story-body">${a.whyFlagged}</div>
+            <div class="story-footer">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="openXaiModal('${a.id}', 'what')">Why did AI flag this?</button>
+                <button class="btn btn-sm" onclick="openXaiModal('${a.id}', 'compare')">Normal vs. Alert</button>
+              </div>
+              <div style="display:flex;gap:8px;">
+                ${blocked
+                  ? `<button class="btn btn-emerald btn-sm" onclick="unblockIp('${a.srcIp}')">Blocked Safely ✓</button>`
+                  : `<button class="btn btn-danger btn-sm" onclick="blockSenderIp('${a.srcIp}', '${a.label}')">Block Sender (Dry-Run)</button>`
+                }
+                ${!a.acknowledged ? `<button class="btn btn-sm" onclick="acknowledgeAlert('${a.id}')">Mark Reviewed</button>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const blockedHtml = state.blockedIps.length === 0
+        ? `<div style="font-size:12.5px;color:var(--text-muted);padding:12px 0;">No senders are currently blocked.</div>`
+        : state.blockedIps.map(b => `
+          <div class="blocked-item">
+            <div>
+              <div class="mono" style="font-weight:700;font-size:13px;">${b.ip}</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">${b.reason} • Dry-Run (${b.ttl})</div>
+            </div>
+            <button class="btn btn-sm" onclick="unblockIp('${b.ip}')">Unblock</button>
+          </div>
+        `).join("");
+
+      return `
+        <section class="health-banner ${bannerClass}">
+          <div class="health-left">
+            <div class="health-icon">${bannerIcon}</div>
+            <div>
+              <div class="health-title">${bannerHeadline}</div>
+              <div class="health-desc">${bannerDesc}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${bannerAction}
+            ${topAlert ? `<button class="btn" onclick="restoreAllClear()">Acknowledge All</button>` : ""}
+          </div>
+        </section>
+
+        <section class="kpi-grid-4">
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span>Suspicious Events</span>
+              <span class="tip-trigger" data-tip="Unusual traffic bursts caught by our AI. Duplicate repeats within 60 seconds are merged into one card.">?</span>
+            </div>
+            <div class="kpi-value" style="color:${unacked.length ? "#fbbf24" : "#6ee7b7"}">${unacked.length}</div>
+            <div class="kpi-hint">${state.alerts.length} total recorded today</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span>Safely Blocked Senders</span>
+              <span class="tip-trigger" data-tip="Senders isolated in Safe Simulation Mode. Your host network is never locked out while testing.">?</span>
+            </div>
+            <div class="kpi-value" style="color:#7dd3fc;">${state.blockedIps.length}</div>
+            <div class="kpi-hint">Dry-Run protection active</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span>Traffic Speed</span>
+              <span class="tip-trigger" data-tip="How many network packets arrive every second. Normal home or office traffic usually stays under 40/sec.">?</span>
+            </div>
+            <div class="kpi-value">${getCurrentPps()} <span style="font-size:14px;color:var(--text-secondary);">pkt/s</span></div>
+            <div class="kpi-hint">Normal zone: ~10–40 pkt/s</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span>Data Bandwidth</span>
+              <span class="tip-trigger" data-tip="How much data is moving across your network right now in kilobytes per second.">?</span>
+            </div>
+            <div class="kpi-value">${getCurrentKbps()} <span style="font-size:14px;color:var(--text-secondary);">KB/s</span></div>
+            <div class="kpi-hint">${state.totalPackets.toLocaleString()} packets watched</div>
+          </div>
+        </section>
+
+        <section class="card" style="margin-bottom:18px;">
+          <div class="section-title">Test Attack Simulator <span style="font-size:12px;font-weight:500;color:var(--text-secondary);">— Click any scenario to see how AI detects &amp; explains it in plain English</span></div>
+          <div class="sim-lab-grid" style="margin-bottom:0;margin-top:10px;">
+            <button class="sim-tile" onclick="simulateAttack('port_scan')">
+              <div class="sim-tile-title"><span>🔍 Port Scan</span><span class="sev-badge sev-high">High</span></div>
+              <div class="sim-tile-sub">Testing 35 service doors rapidly to look for openings.</div>
+            </button>
+            <button class="sim-tile" onclick="simulateAttack('syn_flood')">
+              <div class="sim-tile-title"><span>🌊 SYN Flood</span><span class="sev-badge sev-critical">Critical</span></div>
+              <div class="sim-tile-sub">Jamming server slots with half-finished handshakes.</div>
+            </button>
+            <button class="sim-tile" onclick="simulateAttack('ddos')">
+              <div class="sim-tile-title"><span>⚡ DDoS Overload</span><span class="sev-badge sev-critical">Critical</span></div>
+              <div class="sim-tile-sub">Massive 1,000+ pkt/s data wave trying to slow services.</div>
+            </button>
+            <button class="sim-tile" onclick="simulateAttack('ssh_brute_force')">
+              <div class="sim-tile-title"><span>🔑 SSH Brute-Force</span><span class="sev-badge sev-high">High</span></div>
+              <div class="sim-tile-sub">Automated password guessing on remote-login port 22.</div>
+            </button>
+          </div>
+        </section>
+
+        <div class="story-layout">
+          <div class="card">
+            <div class="section-title">Live Plain-English Threat Stories</div>
+            <div class="section-sub">Written so anyone can understand what happened and click "Why did AI flag this?" for visual SHAP &amp; LIME proof.</div>
+            ${cardsHtml}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <div class="card">
+              <div class="section-title">Live Traffic Pulse (Packets / sec)</div>
+              <div class="section-sub">Green shaded area shows calm normal browsing speed.</div>
+              <canvas id="chart-opt1" class="chart-canvas"></canvas>
+            </div>
+
+            <div class="card">
+              <div class="section-title">Safe Blocked Devices (Dry-Run)</div>
+              <div class="section-sub">Simulates blocking dangerous senders without risking host lockout.</div>
+              ${blockedHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // Render Option 2: Dual-Mode Toggle (Simple View <-> Expert SOC View)
+    // =========================================================================
+    function renderOption2() {
+      const expert = state.option2ExpertMode;
+      const selected = state.alerts.find(a => a.id === state.selectedAlertId) || state.alerts[0];
+      const pps = getCurrentPps();
+      const gaugePct = Math.min(100, Math.round((pps / 500) * 100));
+      const gaugeColor = pps > 200 ? "#f43f5e" : pps > 60 ? "#f59e0b" : "#10b981";
+      const statusText = pps > 200 ? "Heavy Traffic Surge" : pps > 60 ? "Elevated Activity" : "Calm & Normal";
+
+      const leftGaugeCard = `
+        <div class="card">
+          <div class="section-title">${expert ? "Live Flow Rate & Telemetry" : "Traffic Status Speedometer"}</div>
+          <div class="section-sub">${expert ? "Real-time bounded queue throughput (pkt/s & KB/s)" : "Shows whether network traffic is calm or unusually busy"}</div>
+          <div class="gauge-wrap">
+            <svg width="220" height="122" viewBox="0 0 220 122">
+              <path d="M 22 106 A 88 88 0 0 1 198 106" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="16" stroke-linecap="round"/>
+              <path d="M 22 106 A 88 88 0 0 1 198 106" fill="none" stroke="${gaugeColor}" stroke-width="16" stroke-linecap="round"
+                stroke-dasharray="276" stroke-dashoffset="${Math.round(276 * (1 - gaugePct / 100))}"/>
+              <text x="110" y="84" text-anchor="middle" fill="#f8fafc" font-size="26" font-weight="800">${pps}</text>
+              <text x="110" y="103" text-anchor="middle" fill="#94a3b8" font-size="12">${expert ? "packets/sec" : statusText}</text>
+            </svg>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
+            <div class="kpi-card" style="padding:10px 12px;">
+              <div style="font-size:11.5px;color:var(--text-secondary);">${expert ? "Active Blocked IPs" : "Safe Blocked Devices"}</div>
+              <div style="font-size:20px;font-weight:800;color:#7dd3fc;">${state.blockedIps.length}</div>
+            </div>
+            <div class="kpi-card" style="padding:10px 12px;">
+              <div style="font-size:11.5px;color:var(--text-secondary);">${expert ? "Bandwidth (KB/s)" : "Data Flowing"}</div>
+              <div style="font-size:20px;font-weight:800;">${getCurrentKbps()} KB/s</div>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">${expert ? "Controlled Attack Injection" : "Try a Practice Attack"}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn btn-sm" onclick="simulateAttack('port_scan')">🔍 Port Scan</button>
+              <button class="btn btn-sm" onclick="simulateAttack('syn_flood')">🌊 SYN Flood</button>
+              <button class="btn btn-sm" onclick="simulateAttack('ddos')">⚡ DDoS Flood</button>
+              <button class="btn btn-sm" onclick="simulateAttack('ssh_brute_force')">🔑 SSH Brute-Force</button>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">${expert ? "Containment Ledger (Dry-Run)" : "Safe Blocked Devices"}</div>
+            ${state.blockedIps.map(b => `
+              <div class="blocked-item">
+                <div>
+                  <div class="mono" style="font-size:12.5px;font-weight:700;">${b.ip}</div>
+                  <div style="font-size:11px;color:var(--text-secondary);">${b.reason}</div>
+                </div>
+                <button class="btn btn-sm" onclick="unblockIp('${b.ip}')">Unblock</button>
+              </div>
+            `).join("") || `<div style="font-size:12px;color:var(--text-muted);">No blocked senders.</div>`}
+          </div>
+        </div>
+      `;
+
+      const rightContent = !expert
+        ? `
+          <div class="card">
+            <div class="section-title">Recent Warnings (Simple View)</div>
+            <div class="section-sub">Plain-English warning cards. Toggle "Expert SOC View" above anytime to inspect ML model votes and SHAP/LIME numbers.</div>
+            ${state.alerts.slice(0, 5).map(a => `
+              <div class="story-card sev-border-${a.severity}">
+                <div class="story-top">
+                  <span style="font-weight:700;font-size:14.5px;">${a.friendlyName}</span>
+                  <span class="sev-badge sev-${a.severity}">${Math.round(a.confidence * 100)}% Sure</span>
+                </div>
+                <div class="story-body" style="margin-bottom:10px;">
+                  Sender <span class="mono">${a.srcIp}</span> → <span class="mono">${a.dstIp}</span> • ${a.narrative}
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" onclick="openXaiModal('${a.id}', 'what')">Explain Simply</button>
+                  ${isIpBlocked(a.srcIp)
+                    ? `<button class="btn btn-emerald btn-sm" onclick="unblockIp('${a.srcIp}')">Safely Blocked ✓</button>`
+                    : `<button class="btn btn-danger btn-sm" onclick="blockSenderIp('${a.srcIp}', '${a.friendlyName}')">Safe Block</button>`
+                  }
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `
+        : `
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card">
+              <div class="section-title">SOC Alert Stream (Click Row to Inspect Ensemble &amp; XAI)</div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Severity</th>
+                      <th>Src → Dst:Port</th>
+                      <th>Class</th>
+                      <th>Score</th>
+                      <th>Dedup</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${state.alerts.slice(0, 5).map(a => `
+                      <tr onclick="selectAlertForInspect('${a.id}')" style="cursor:pointer;${selected && selected.id === a.id ? "background:rgba(56,189,248,0.10);" : ""}">
+                        <td><span class="sev-badge sev-${a.severity}">${a.severity}</span></td>
+                        <td class="mono">${a.srcIp} → ${a.dstIp}:${a.dstPort}/${a.protocol}</td>
+                        <td>${a.category}</td>
+                        <td class="mono">${(a.confidence * 100).toFixed(0)}%</td>
+                        <td class="mono">${a.dedupCount}x</td>
+                        <td>
+                          <button class="btn btn-sm" onclick="event.stopPropagation();openXaiModal('${a.id}', 'why')">XAI Modal</button>
+                        </td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            ${selected ? `
+              <div class="card">
+                <div class="section-title">Expert Telemetry Inspector: ${selected.id} (${selected.category})</div>
+                <div class="section-sub">Ensemble model votes, SHAP/LIME feature attributions, and OS firewall policy preview (${selected.latencyMs}ms inference)</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                  <div>
+                    <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#7dd3fc;">Per-Model Votes</div>
+                    ${[
+                      ["Isolation Forest", selected.votes.isolation_forest, "#a78bfa"],
+                      ["XGBoost", selected.votes.xgboost, "#38bdf8"],
+                      ["Random Forest", selected.votes.random_forest, "#10b981"],
+                      ["HistGradientBoosting", selected.votes.hist_gradient_boosting, "#fbbf24"],
+                      ["Rule Thresholds", selected.votes.rules, "#fb923c"]
+                    ].map(([mName, score, col]) => `
+                      <div class="model-vote-row">
+                        <span>${mName}</span>
+                        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(score * 100)}%;background:${col};"></div></div>
+                        <span class="mono">${(score * 100).toFixed(0)}%</span>
+                      </div>
+                    `).join("")}
+                    <div style="margin-top:12px;padding:10px;background:#090e1a;border-radius:8px;border:1px solid var(--border-subtle);">
+                      <div style="font-size:11px;color:var(--text-muted);">POLICY COMMAND PREVIEW (DRY-RUN)</div>
+                      <div class="mono" style="font-size:11.5px;color:#6ee7b7;margin-top:3px;">${selected.commandPreview}</div>
+                    </div>
+                  </div>
+                  <div>
+                    <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:#c4b5fd;">SHAP &amp; LIME Feature Attributions</div>
+                    <table>
+                      <thead><tr><th>Feature</th><th>Obs</th><th>SHAP</th><th>LIME</th></tr></thead>
+                      <tbody>
+                        ${selected.topFeatures.map(f => `
+                          <tr>
+                            <td class="mono" style="font-size:11px;">${f.rawKey}</td>
+                            <td class="mono" style="font-size:11px;">${f.alertText}</td>
+                            <td class="mono" style="font-size:11px;color:#7dd3fc;">+${f.shap.toFixed(2)}</td>
+                            <td class="mono" style="font-size:11px;color:#c4b5fd;">+${f.lime.toFixed(2)}</td>
+                          </tr>
+                        `).join("")}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+
+      return `
+        <div class="mode-switch-bar">
+          <div>
+            <div style="font-size:16px;font-weight:800;">Adaptive Security Console</div>
+            <div style="font-size:12.5px;color:var(--text-secondary);">Switch seamlessly between beginner-friendly English and full ML/XAI analyst internals.</div>
+          </div>
+          <div class="segmented-toggle">
+            <button class="seg-btn ${!expert ? "active" : ""}" onclick="toggleOption2Mode(false)">Simple View</button>
+            <button class="seg-btn ${expert ? "active" : ""}" onclick="toggleOption2Mode(true)">Expert SOC View</button>
+          </div>
+        </div>
+        <div class="dual-grid">
+          ${leftGaugeCard}
+          ${rightContent}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // Render Option 3: Visual Flow & Storyboard Workbench
+    // =========================================================================
+    function renderOption3() {
+      const unacked = getActiveUnackedAlerts();
+      const selected = state.alerts.find(a => a.id === state.selectedAlertId) || state.alerts[0];
+
+      const compBarsHtml = selected ? selected.topFeatures.map(f => {
+        const maxVal = Math.max(f.normalNum, f.alertNum, 1);
+        const normW = Math.max(4, Math.round((f.normalNum / maxVal) * 100));
+        const alertW = Math.max(4, Math.round((f.alertNum / maxVal) * 100));
+        return `
+          <div class="comp-row">
+            <div class="comp-header">
+              <span>${f.name} <span style="font-weight:400;color:var(--text-muted);font-size:11.5px;">— ${f.meaning}</span></span>
+              <span class="mono" style="font-size:11px;color:#7dd3fc;">SHAP +${f.shap.toFixed(2)} | LIME +${f.lime.toFixed(2)}</span>
+            </div>
+            <div class="dual-bar-line">
+              <span style="color:#6ee7b7;">Normal</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${normW}%;background:#10b981;"></div></div>
+              <span class="mono" style="text-align:right;color:#6ee7b7;">${f.normalText}</span>
+            </div>
+            <div class="dual-bar-line" style="margin-bottom:0;">
+              <span style="color:#fda4af;">This Alert</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${alertW}%;background:linear-gradient(90deg,#f59e0b,#f43f5e);"></div></div>
+              <span class="mono" style="text-align:right;color:#fda4af;">${f.alertText}</span>
+            </div>
+          </div>
+        `;
+      }).join("") : "";
+
+      return `
+        <section class="pipeline-strip">
+          <div class="stage-box">
+            <div class="stage-num">Stage 1 • Live Traffic</div>
+            <div style="font-size:20px;font-weight:800;">${getCurrentPps()} pkt/s • ${getCurrentKbps()} KB/s</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${state.totalPackets.toLocaleString()} packets grouped into sliding windows</div>
+          </div>
+          <div class="stage-arrow">➜</div>
+          <div class="stage-box">
+            <div class="stage-num">Stage 2 • AI Checks &amp; Alerts</div>
+            <div style="font-size:20px;font-weight:800;color:${unacked.length ? "#fbbf24" : "#6ee7b7"};">${unacked.length} Active Flagged Threats</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Hybrid AI scores behavior &amp; runs SHAP/LIME on spikes</div>
+          </div>
+          <div class="stage-arrow">➜</div>
+          <div class="stage-box">
+            <div class="stage-num">Stage 3 • Safe Action Taken</div>
+            <div style="font-size:20px;font-weight:800;color:#7dd3fc;">${state.blockedIps.length} Isolated (Dry-Run)</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${state.lastActionSummary}</div>
+          </div>
+        </section>
+
+        <div class="storyboard-grid">
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card">
+              <div class="section-title">1. Traffic Monitor &amp; Attack Launcher</div>
+              <canvas id="chart-opt3" class="chart-canvas" style="margin-bottom:12px;"></canvas>
+              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                <button class="sim-tile" onclick="simulateAttack('port_scan')">
+                  <div class="sim-tile-title">🔍 Port Scan</div>
+                  <div class="sim-tile-sub">Probing many doors</div>
+                </button>
+                <button class="sim-tile" onclick="simulateAttack('syn_flood')">
+                  <div class="sim-tile-title">🌊 SYN Flood</div>
+                  <div class="sim-tile-sub">Half-open jam</div>
+                </button>
+                <button class="sim-tile" onclick="simulateAttack('ddos')">
+                  <div class="sim-tile-title">⚡ DDoS Overload</div>
+                  <div class="sim-tile-sub">Massive traffic wave</div>
+                </button>
+                <button class="sim-tile" onclick="simulateAttack('ssh_brute_force')">
+                  <div class="sim-tile-title">🔑 SSH Brute-Force</div>
+                  <div class="sim-tile-sub">Login password guesses</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-title">2. Detected Threats (Click Any Card to Compare)</div>
+              ${state.alerts.slice(0, 5).map(a => `
+                <div class="story-card sev-border-${a.severity}" onclick="selectAlertForInspect('${a.id}')" style="cursor:pointer;${selected && selected.id === a.id ? "outline:2px solid #38bdf8;" : ""}">
+                  <div class="story-top">
+                    <span style="font-weight:700;font-size:13.5px;">${a.friendlyName}</span>
+                    <span class="sev-badge sev-${a.severity}">${a.severity === "critical" ? "Urgent" : "Danger"} • ${Math.round(a.confidence * 100)}%</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-secondary);">
+                    <span class="mono">${a.srcIp}</span> → <span class="mono">${a.dstIp}:${a.dstPort}</span> • ${a.timeLabel}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            ${selected ? `
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+                <div>
+                  <div class="section-title">3. Normal vs. Alert Comparison Drawer</div>
+                  <div class="section-sub" style="margin-bottom:0;">Inspecting <strong style="color:#fff;">${selected.friendlyName}</strong> from <span class="mono">${selected.srcIp}</span></div>
+                </div>
+                <button class="btn btn-sm" onclick="openXaiModal('${selected.id}', 'what')">Full Modal</button>
+              </div>
+              <div class="xai-callout" style="margin-top:12px;">
+                <strong>What happened:</strong> ${selected.narrative}
+              </div>
+              ${compBarsHtml}
+              <div style="margin-top:12px;padding:12px;background:#090e1a;border:1px solid var(--border-subtle);border-radius:10px;">
+                <div style="font-size:12px;font-weight:700;color:#6ee7b7;margin-bottom:6px;">Recommended Next Step</div>
+                <div style="font-size:12.5px;color:#cbd5e1;margin-bottom:10px;">${selected.remediationSteps[0]}</div>
+                ${isIpBlocked(selected.srcIp)
+                  ? `<button class="btn btn-emerald btn-sm" onclick="unblockIp('${selected.srcIp}')">Safely Blocked (Click to Unblock)</button>`
+                  : `<button class="btn btn-danger btn-sm" onclick="blockSenderIp('${selected.srcIp}', '${selected.label}')">Safe Block ${selected.srcIp} (Dry-Run)</button>`
+                }
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // Render Option 4: Executive SOC Command Grid
+    // =========================================================================
+    function renderOption4() {
+      const filtered = state.alerts.filter(a => {
+        if (state.filterSeverity !== "all" && a.severity !== state.filterSeverity) return false;
+        if (state.filterCategory !== "all" && a.category !== state.filterCategory) return false;
+        if (state.filterSearch.trim()) {
+          const q = state.filterSearch.trim().toLowerCase();
+          if (!a.srcIp.toLowerCase().includes(q) && !a.dstIp.toLowerCase().includes(q) && !a.friendlyName.toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+
+      const unacked = getActiveUnackedAlerts();
+
+      return `
+        <div class="exec-toolbar">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <strong style="font-size:13.5px;">Simulation Launchpad:</strong>
+            <button class="btn btn-sm" onclick="simulateAttack('port_scan')">+ Port Scan</button>
+            <button class="btn btn-sm" onclick="simulateAttack('syn_flood')">+ SYN Flood</button>
+            <button class="btn btn-sm" onclick="simulateAttack('ddos')">+ DDoS Overload</button>
+            <button class="btn btn-sm" onclick="simulateAttack('ssh_brute_force')">+ SSH Brute-Force</button>
+          </div>
+          <span style="font-size:12px;color:var(--text-secondary);">All technical terms simplified for fast review</span>
+        </div>
+
+        <section class="kpi-grid-4" style="margin-bottom:14px;">
+          <div class="kpi-card">
+            <div class="kpi-head"><span>Active Threats</span></div>
+            <div class="kpi-value" style="color:${unacked.length ? "#fbbf24" : "#6ee7b7"};">${unacked.length}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head"><span>Safe Blocked IPs</span></div>
+            <div class="kpi-value" style="color:#7dd3fc;">${state.blockedIps.length}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head"><span>Packet Speed</span></div>
+            <div class="kpi-value">${getCurrentPps()} <span style="font-size:13px;color:var(--text-secondary);">pkt/s</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-head"><span>Bandwidth</span></div>
+            <div class="kpi-value">${getCurrentKbps()} <span style="font-size:13px;color:var(--text-secondary);">KB/s</span></div>
+          </div>
+        </section>
+
+        <section class="exec-charts-row">
+          <div class="card" style="padding:14px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Traffic Speed (Packets / sec)</div>
+            <canvas id="chart-opt4-pps" class="chart-canvas"></canvas>
+          </div>
+          <div class="card" style="padding:14px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Data Volume (KB / sec)</div>
+            <canvas id="chart-opt4-kbps" class="chart-canvas"></canvas>
+          </div>
+          <div class="card" style="padding:14px;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Safe Blocked List (Dry-Run)</div>
+            ${state.blockedIps.map(b => `
+              <div class="blocked-item">
+                <div>
+                  <div class="mono" style="font-size:12px;font-weight:700;">${b.ip}</div>
+                  <div style="font-size:11px;color:var(--text-secondary);">${b.reason}</div>
+                </div>
+                <button class="btn btn-sm" onclick="unblockIp('${b.ip}')">Unblock</button>
+              </div>
+            `).join("") || `<div style="font-size:12px;color:var(--text-muted);">No active blocks.</div>`}
+          </div>
+        </section>
+
+        <section class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+            <div>
+              <div class="section-title" style="margin-bottom:0;">Threat Activity Table (Plain-English Summary)</div>
+            </div>
+            <div class="filter-bar">
+              <input id="opt4-search" class="input-ctrl" placeholder="Search IP or threat..." value="${escapeHtml(state.filterSearch)}" oninput="state.filterSearch=this.value;render();" />
+              <select class="input-ctrl" onchange="state.filterSeverity=this.value;render();">
+                <option value="all" ${state.filterSeverity === "all" ? "selected" : ""}>All Risk Levels</option>
+                <option value="critical" ${state.filterSeverity === "critical" ? "selected" : ""}>Critical</option>
+                <option value="high" ${state.filterSeverity === "high" ? "selected" : ""}>High</option>
+                <option value="medium" ${state.filterSeverity === "medium" ? "selected" : ""}>Medium</option>
+              </select>
+              <select class="input-ctrl" onchange="state.filterCategory=this.value;render();">
+                <option value="all" ${state.filterCategory === "all" ? "selected" : ""}>All Attack Types</option>
+                <option value="port_scan" ${state.filterCategory === "port_scan" ? "selected" : ""}>Port Scan</option>
+                <option value="syn_flood" ${state.filterCategory === "syn_flood" ? "selected" : ""}>SYN Flood</option>
+                <option value="ddos" ${state.filterCategory === "ddos" ? "selected" : ""}>DDoS Flood</option>
+                <option value="ssh_brute_force" ${state.filterCategory === "ssh_brute_force" ? "selected" : ""}>SSH Brute-Force</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Risk</th>
+                  <th>Source → Target</th>
+                  <th>What Happened (Plain English)</th>
+                  <th>AI Sureness</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map(a => `
+                  <tr>
+                    <td><span class="sev-badge sev-${a.severity}">${a.severity}</span></td>
+                    <td class="mono">${a.srcIp} → ${a.dstIp}:${a.dstPort}</td>
+                    <td>
+                      <div style="font-weight:700;color:#fff;">${a.friendlyName}</div>
+                      <div style="font-size:11.5px;color:var(--text-secondary);">${a.headlineText}</div>
+                    </td>
+                    <td class="mono" style="font-weight:700;">${Math.round(a.confidence * 100)}%</td>
+                    <td>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="btn btn-primary btn-sm" onclick="openXaiModal('${a.id}', 'what')">Explain (AI)</button>
+                        ${isIpBlocked(a.srcIp)
+                          ? `<button class="btn btn-emerald btn-sm" onclick="unblockIp('${a.srcIp}')">Blocked ✓</button>`
+                          : `<button class="btn btn-danger btn-sm" onclick="blockSenderIp('${a.srcIp}', '${a.label}')">Safe Block</button>`
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // Main Render & 1-Second Live Mock Telemetry Loop
+    // =========================================================================
+    function render() {
+      const activeEl = document.activeElement;
+      const restoreSearchFocus = activeEl && activeEl.id === "opt4-search";
+      const cursorPos = restoreSearchFocus ? activeEl.selectionStart : null;
+
+      const intro = OPTION_INTROS[state.activeOption];
+      document.getElementById("option-intro").innerHTML = `
+        <div><strong>${intro.title}:</strong> ${intro.desc}</div>
+        <div style="font-size:11.5px;color:#7dd3fc;">Interactive mock telemetry • Click any attack button or "Explain" modal</div>
+      `;
+
+      const root = document.getElementById("workspace-root");
+      if (state.activeOption === 1) root.innerHTML = renderOption1();
+      else if (state.activeOption === 2) root.innerHTML = renderOption2();
+      else if (state.activeOption === 3) root.innerHTML = renderOption3();
+      else root.innerHTML = renderOption4();
+
+      if (restoreSearchFocus) {
+        const searchInput = document.getElementById("opt4-search");
+        if (searchInput) {
+          searchInput.focus();
+          if (cursorPos !== null) {
+            searchInput.setSelectionRange(cursorPos, cursorPos);
+          }
+        }
+      }
+
+      redrawCharts();
+    }
+
+    function redrawCharts() {
+      if (state.activeOption === 1) {
+        drawLineChart("chart-opt1", state.ppsHistory, "#38bdf8", "rgba(56, 189, 248, 0.16)", "pkt/s");
+      } else if (state.activeOption === 3) {
+        drawLineChart("chart-opt3", state.ppsHistory, "#818cf8", "rgba(129, 140, 248, 0.16)", "pkt/s");
+      } else if (state.activeOption === 4) {
+        drawLineChart("chart-opt4-pps", state.ppsHistory, "#38bdf8", "rgba(56, 189, 248, 0.16)", "pkt/s");
+        drawLineChart("chart-opt4-kbps", state.kbpsHistory, "#10b981", "rgba(16, 185, 129, 0.16)", "KB/s");
+      }
+    }
+
+    function tickTelemetry(immediateSpike = false) {
+      let nextPps = Math.round(17 + Math.random() * 12);
+      let nextKbps = Math.round(13 + Math.random() * 10);
+
+      if (state.pendingSpikePps > 0) {
+        nextPps = Math.round(state.pendingSpikePps + Math.random() * 15);
+        nextKbps = Math.round(state.pendingSpikeKbps + Math.random() * 12);
+        state.pendingSpikePps = immediateSpike ? Math.round(state.pendingSpikePps * 0.65) : 0;
+        state.pendingSpikeKbps = immediateSpike ? Math.round(state.pendingSpikeKbps * 0.65) : 0;
+      }
+
+      state.ppsHistory.push(nextPps);
+      state.kbpsHistory.push(nextKbps);
+      if (state.ppsHistory.length > 24) state.ppsHistory.shift();
+      if (state.kbpsHistory.length > 24) state.kbpsHistory.shift();
+      state.totalPackets += nextPps;
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeXaiModal();
+    });
+
+    document.getElementById("xai-modal").addEventListener("click", (e) => {
+      if (e.target.id === "xai-modal") closeXaiModal();
+    });
+
+    window.addEventListener("resize", redrawCharts);
+
+    render();
+    setInterval(() => {
+      tickTelemetry(false);
+      // Avoid resetting active input focus while typing in Option 4 search box
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (activeTag === "INPUT" || activeTag === "SELECT") {
+        redrawCharts();
+        return;
+      }
+      render();
+    }, 1500);
+  </script>
+</body>
+</html>
