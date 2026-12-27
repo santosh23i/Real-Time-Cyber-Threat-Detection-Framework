@@ -179,7 +179,7 @@ Real time cyber threat detection/
 ### 1. Navigate to the Project Directory
 ```bash
 git clone https://github.com/santosh23i/Real-Time-Cyber-Threat-Detection-Framework.git
-cd "<yourreponame>"
+cd "Real-Time-Cyber-Threat-Detection-Framework"
 ```
 
 ### 2. System Prerequisites
